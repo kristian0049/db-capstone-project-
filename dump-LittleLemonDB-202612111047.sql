@@ -34,7 +34,7 @@ CREATE TABLE `Bookings` (
   KEY `Bookings_Customers_FK` (`CustomerID`),
   CONSTRAINT `Bookings_Customers_FK` FOREIGN KEY (`CustomerID`) REFERENCES `Customers` (`CustomerID`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `Bookings_Orders_FK` FOREIGN KEY (`OrderID`) REFERENCES `Orders` (`OrderID`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -43,7 +43,7 @@ CREATE TABLE `Bookings` (
 
 LOCK TABLES `Bookings` WRITE;
 /*!40000 ALTER TABLE `Bookings` DISABLE KEYS */;
-INSERT INTO `Bookings` VALUES (1,'2026-11-02','12:15:00',5,1,1),(2,'2026-11-03','19:00:00',12,2,2),(3,'2026-11-08','19:45:00',8,4,4),(4,'2026-11-12','19:15:00',3,6,6),(5,'2026-11-15','12:00:00',7,7,7),(6,'2026-11-18','20:15:00',14,8,8),(7,'2026-11-22','18:45:00',2,10,10),(8,'2026-11-25','17:45:00',5,1,11),(9,'2026-11-28','20:00:00',9,3,12),(10,'2026-12-06','18:15:00',4,4,15);
+INSERT INTO `Bookings` VALUES (1,'2026-11-02','12:15:00',5,1,1),(2,'2026-11-03','19:00:00',12,2,2),(3,'2026-11-08','19:45:00',8,4,4),(4,'2026-11-12','19:15:00',3,6,6),(5,'2026-11-15','12:00:00',7,7,7),(6,'2026-11-18','20:15:00',14,8,8),(7,'2026-11-22','18:45:00',2,10,10),(8,'2026-11-25','17:45:00',5,1,11),(10,'2026-12-06','18:15:00',4,4,15),(11,'2022-10-10','12:00:00',5,1,11),(12,'2022-11-12','12:00:00',3,2,12),(13,'2022-10-12','12:00:00',2,3,13),(14,'2022-10-13','12:00:00',2,4,14),(15,'2022-12-17','12:15:00',6,1,2),(16,'2022-12-30','12:00:00',5,3,6);
 /*!40000 ALTER TABLE `Bookings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -242,6 +242,79 @@ UNLOCK TABLES;
 --
 -- Dumping routines for database 'LittleLemonDB'
 --
+/*!50003 DROP PROCEDURE IF EXISTS `AddBooking` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `AddBooking`(IN booking_id INT, IN customer_id INT, IN booking_date DATE, IN tableno INT, IN order_id INT)
+BEGIN
+	INSERT INTO Bookings (BookingID, CustomerID, Booked_date, Booked_Time, TableNo, OrderID)
+	VALUES (booking_id, customer_id, booking_date, '12:00:00', tableno, order_id);
+    SELECT 'New booking added' AS Confirmation;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `AddValidBooking` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `AddValidBooking`(IN in_book_date DATE, IN in_tableno INT, IN in_customer INT, IN in_ord INT)
+BEGIN
+	DECLARE res VARCHAR(100);
+	DECLARE counter INT;
+	SELECT COUNT(BookingID) INTO counter FROM Bookings WHERE Booked_date = in_book_date && TableNo = in_tableno;
+	START TRANSACTION;
+	INSERT INTO Bookings (Booked_date, Booked_Time, TableNo, CustomerID, OrderID) VALUES (in_book_date, '12:15:00', in_tableno, in_customer, in_ord);
+	IF counter > 0
+	THEN 
+		SET res = CONCAT('Table ', in_tableno, ' is already booked - booking cancelled');
+		ROLLBACK;
+	ELSE 
+		SET res = CONCAT('Table ', in_tableno, ' is booked');
+		COMMIT;
+	END IF;
+    SELECT res;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `CancelBooking` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CancelBooking`(IN booking_id INT)
+BEGIN
+	DELETE FROM Bookings WHERE BookingID = booking_id;
+    SELECT CONCAT("Booking ", booking_id, " deleted");
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `CancelOrder` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -262,6 +335,34 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `CheckBooking` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CheckBooking`(IN in_date DATE, IN in_tableno INT)
+BEGIN
+	DECLARE res VARCHAR(100);
+	DECLARE counter INT;
+	SELECT COUNT(BookingID) INTO counter FROM Bookings WHERE Booked_date = in_date && TableNo = in_tableno;
+	IF counter > 0
+	THEN 
+		SET res = CONCAT('Table ', in_tableno, ' is already booked'); 
+	ELSE 
+		SET res = CONCAT('Table ', in_tableno, ' is free');
+	END IF;
+    SELECT res;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `GetMaxQuantity` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
@@ -275,6 +376,26 @@ DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetMaxQuantity`()
 BEGIN
 	SELECT MAX(Quantity) AS "Max Quantity in Order" FROM Orders;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `UpdateBooking` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateBooking`(IN booking_id INT, IN new_date DATE)
+BEGIN
+	UPDATE Bookings SET Booked_date = new_date WHERE BookingID = booking_id;
+	SELECT CONCAT('Booking ', booking_id, ' updated') AS Confirmation;
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -309,4 +430,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-09 10:23:01
+-- Dump completed on 2026-12-11 10:47:42
